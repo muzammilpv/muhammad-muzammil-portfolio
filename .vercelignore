@@ -1,0 +1,33 @@
+# Exclude non-runtime files, build scripts, and oversized unused archives from Vercel deployment
+mingit.zip
+*.ps1
+check_drive_now.js
+download_and_extract_git.js
+download_drive_files.js
+download_thumbs.js
+extract_git.js
+extract_video_thumbnails.js
+final_git_sync.js
+inspect_sushi_frames.js
+optimize_images.js
+parse_drive.js
+parse_drive_updated.js
+push_vercel_update.js
+run_git_workflow.js
+server.js
+setup_portable_git.js
+set_sushi_thumb.js
+sync_drive.js
+update_mimio_sushi.js
+ChatGPT Image*.png
+hero section photo.png
+assets/videos/luxury-oud.mov
+assets/images/sushi-frame-*.jpg
+assets/images/muzammil-portrait.jpg
+assets/images/reference-design.jpg
+assets/images/sup-logo-thumb.jpg
+assets/images/edexora-mockup.svg
+assets/images/inspirego-mockup.svg
+assets/images/luxury-oud-thumb.svg
+assets/images/mimio-sushi-thumb.svg
+README.md

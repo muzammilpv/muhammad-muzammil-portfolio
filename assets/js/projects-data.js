@@ -1,6 +1,6 @@
 /**
  * Muhammad Muzammil - Portfolio Project Data Registry
- * Auto-synced with Google Drive Folder: https://drive.google.com/drive/folders/1Mn-glzSw2Q8ZXCXg0EXz1g7PN_GhmiUS
+ * Contains all 9 AI video commercials & reels (synced with Google Drive) + Live Website work.
  */
 
 const projectsData = [
@@ -8,15 +8,15 @@ const projectsData = [
     "id": "sup-project",
     "number": "01",
     "title": "SILVER UNITED PROJECT LLC (SUP)",
-    "category": "DIGITAL BRANDING & COMMERCIAL",
+    "category": "EV CHARGER INSTALLATION AD",
     "filterCategory": "product-ads",
     "isFeatured": true,
     "gridSize": "large",
-    "description": "A high-impact brand commercial and digital presentation created for Silver United Project LLC (SUP).",
+    "description": "A high-impact commercial created for Silver United Project LLC (SUP) showcasing professional EV charger installation and seamless wall mounting.",
     "tags": [
       "BRAND COMMERCIAL",
       "AI VIDEO",
-      "CORPORATE AD"
+      "EV CHARGER AD"
     ],
     "videoUrl": "assets/videos/sup-video.mp4",
     "posterUrl": "assets/images/sup-thumb.jpg",
@@ -28,14 +28,60 @@ const projectsData = [
     ]
   },
   {
-    "id": "abba-perfume",
+    "id": "silver-united-oman",
     "number": "02",
+    "title": "SILVER UNITED PROJECT — EV IN OMAN",
+    "category": "HOME & COMMERCIAL EV CAMPAIGN",
+    "filterCategory": "product-ads",
+    "isFeatured": true,
+    "gridSize": "medium",
+    "description": "An engaging AI brand film for Silver United Project LLC promoting fast, safe EV home and commercial charging solutions across Oman.",
+    "tags": [
+      "BRAND COMMERCIAL",
+      "AI VIDEO",
+      "OMAN CAMPAIGN"
+    ],
+    "videoUrl": "assets/videos/silver-united-project.mp4",
+    "posterUrl": "assets/images/silver-united-oman-thumb.jpg",
+    "year": "2026",
+    "tools": [
+      "Generative AI Video",
+      "CapCut Pro",
+      "Prompt Engineering"
+    ]
+  },
+  {
+    "id": "sup-itmgt",
+    "number": "03",
+    "title": "SUP — CITA SMART CHARGER & IT",
+    "category": "CORPORATE & SMART TECH COMMERCIAL",
+    "filterCategory": "product-ads",
+    "isFeatured": true,
+    "gridSize": "medium",
+    "description": "A corporate smart-tech commercial for Silver United Project LLC highlighting the CITA Smart EV Charger and real-time enterprise IT monitoring dashboard.",
+    "tags": [
+      "TECH AD",
+      "IT MANAGEMENT",
+      "CORPORATE VIDEO"
+    ],
+    "videoUrl": "assets/videos/sup-itmgt.mp4",
+    "posterUrl": "assets/images/sup-itmgt-thumb.jpg",
+    "year": "2026",
+    "tools": [
+      "Generative AI Video",
+      "CapCut Pro",
+      "Prompt Engineering"
+    ]
+  },
+  {
+    "id": "abba-perfume",
+    "number": "04",
     "title": "ABBA PERFUME — ZANOTTI",
     "category": "LUXURY PERFUME COMMERCIAL",
     "filterCategory": "product-ads",
     "isFeatured": true,
     "gridSize": "medium",
-    "description": "A cinematic luxury fragrance film focused on premium product presentation and visual storytelling.",
+    "description": "A cinematic luxury fragrance film focused on vintage automotive elegance, premium product presentation, and visual storytelling.",
     "tags": [
       "AI VIDEO",
       "PRODUCT COMMERCIAL",
@@ -52,13 +98,13 @@ const projectsData = [
   },
   {
     "id": "abba-fuego",
-    "number": "03",
+    "number": "05",
     "title": "ABBA FUEGO",
     "category": "CREATIVE BRAND COMMERCIAL",
     "filterCategory": "product-ads",
     "isFeatured": true,
     "gridSize": "medium",
-    "description": "An intense, high-energy cinematic commercial crafted for ABBA Fuego featuring bold motion aesthetics.",
+    "description": "An intense, high-energy cinematic commercial crafted for ABBA Fuego featuring bold lighting, macro glass details, and luxury motion aesthetics.",
     "tags": [
       "AI VIDEO",
       "BRAND AD",
@@ -75,13 +121,13 @@ const projectsData = [
   },
   {
     "id": "castle-cloud",
-    "number": "04",
+    "number": "06",
     "title": "CASTLE CLOUD BUILDERS",
     "category": "BUILDERS & ARCHITECTURAL COMMERCIAL",
     "filterCategory": "product-ads",
     "isFeatured": true,
     "gridSize": "medium",
-    "description": "A cinematic architectural presentation and brand advertisement created for Castle Cloud Builders.",
+    "description": "A cinematic architectural presentation transforming glowing 3D blueprints into finished luxury interiors for Castle Cloud Builders.",
     "tags": [
       "BUILDERS AD",
       "ARCHITECTURE",
@@ -99,13 +145,13 @@ const projectsData = [
   },
   {
     "id": "mimio-sushi",
-    "number": "05",
+    "number": "07",
     "title": "MIMIO SUSHI",
     "category": "RESTAURANT & FOOD COMMERCIAL",
     "filterCategory": "product-ads",
     "isFeatured": true,
     "gridSize": "medium",
-    "description": "A visually rich restaurant and food commercial designed around close-up product presentation and appetizing visuals.",
+    "description": "A visually rich restaurant and food commercial designed around close-up product presentation, dining atmosphere, and appetizing visuals.",
     "tags": [
       "AI VIDEO",
       "RESTAURANT AD",
@@ -122,7 +168,7 @@ const projectsData = [
   },
   {
     "id": "agasthya-choornam",
-    "number": "06",
+    "number": "08",
     "title": "AGASTHYA CHOORNAM",
     "category": "HERBAL PRODUCT & AYURVEDIC COMMERCIAL",
     "filterCategory": "product-ads",
@@ -144,35 +190,12 @@ const projectsData = [
     ]
   },
   {
-    "id": "sup-itmgt",
-    "number": "07",
-    "title": "SUP IT MANAGEMENT",
-    "category": "CORPORATE & TECH COMMERCIAL",
-    "filterCategory": "product-ads",
-    "isFeatured": false,
-    "gridSize": "medium",
-    "description": "A corporate technology and IT management promotional presentation created for Silver United Project LLC.",
-    "tags": [
-      "TECH AD",
-      "IT MANAGEMENT",
-      "CORPORATE VIDEO"
-    ],
-    "videoUrl": "assets/videos/sup-itmgt.mp4",
-    "posterUrl": "assets/images/sup-itmgt-thumb.jpg",
-    "year": "2026",
-    "tools": [
-      "Generative AI Video",
-      "CapCut Pro",
-      "Prompt Engineering"
-    ]
-  },
-  {
     "id": "aiora-media",
-    "number": "08",
+    "number": "09",
     "title": "AIORA MEDIA — 3D ANIMATION",
     "category": "AI CHARACTER ANIMATION & CREATIVE REEL",
     "filterCategory": "product-ads",
-    "isFeatured": false,
+    "isFeatured": true,
     "gridSize": "medium",
     "description": "A creative AI character animation reel featuring stylized 3D animation, expressive character movements, and local Kerala storytelling.",
     "tags": [
@@ -191,7 +214,7 @@ const projectsData = [
   },
   {
     "id": "edexora",
-    "number": "09",
+    "number": "10",
     "title": "EDEXORA — ONLINE ACADEMY",
     "category": "ONLINE EDUCATION & TUITION PLATFORM",
     "filterCategory": "web-digital",

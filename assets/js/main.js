@@ -1,6 +1,7 @@
 /**
  * MUHAMMAD MUZAMMIL - MAIN PORTFOLIO CONTROLLER
- * Fixed modal gallery rendering so all projects appear immediately when "SEE MY WORKS" is clicked.
+ * Ultra-fast loading: lazy <img> thumbnails (zero <video> elements on initial load),
+ * exact 1:1 project-to-video modal binding, faststart HD videos, and instant cleanup.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -9,23 +10,15 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCompactSelectedWorks();
   initWorksGalleryModal();
   initFilterTabs();
-  initVideoObservers();
   initScrollAnimations();
   initContactModal();
-  
+
   // Ensure direct contact cards and social links handle navigation cleanly without interference
   document.querySelectorAll('a.contact-info-card').forEach(link => {
     link.addEventListener('click', (e) => {
       e.stopPropagation();
     });
   });
-  
-  // Lazy pre-render gallery in background idle time
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(() => renderGalleryWorks('all'));
-  } else {
-    setTimeout(() => renderGalleryWorks('all'), 1500);
-  }
 });
 
 /* ==========================================================================
@@ -36,29 +29,37 @@ function initStickyHeader() {
   const sections = document.querySelectorAll('section[id]');
   const navLinks = document.querySelectorAll('.nav-link');
 
+  if (!header) return;
+
+  let ticking = false;
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
-
-    let current = '';
-    sections.forEach((section) => {
-      const sectionTop = section.offsetTop - 120;
-      const sectionHeight = section.offsetHeight;
-      if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
-        current = section.getAttribute('id');
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
       }
-    });
 
-    navLinks.forEach((link) => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === `#${current}`) {
-        link.classList.add('active');
-      }
+      let current = '';
+      sections.forEach((section) => {
+        const sectionTop = section.offsetTop - 120;
+        const sectionHeight = section.offsetHeight;
+        if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach((link) => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+          link.classList.add('active');
+        }
+      });
+      ticking = false;
     });
-  });
+  }, { passive: true });
 }
 
 /* ==========================================================================
@@ -89,8 +90,11 @@ function initMobileMenu() {
 }
 
 /* ==========================================================================
-   MAIN PAGE COMPACT WORKS HIGHLIGHT
+   MAIN PAGE SELECTED WORKS & GALLERY RENDERING
+   Uses crisp lazy-loaded <img> thumbnails (zero eager video downloads!)
    ========================================================================== */
+let galleryRenderedCategory = null;
+
 function renderCompactSelectedWorks() {
   const container = document.getElementById('selected-works-grid');
   if (!container) return;
@@ -103,25 +107,29 @@ function renderGalleryWorks(category = 'all') {
   const container = document.getElementById('gallery-works-grid');
   if (!container) return;
 
-  const filtered = category === 'all' 
-    ? projectsData 
+  if (galleryRenderedCategory === category && container.children.length > 0) {
+    return;
+  }
+  galleryRenderedCategory = category;
+
+  const filtered = category === 'all'
+    ? projectsData
     : projectsData.filter(p => p.filterCategory === category);
 
   container.innerHTML = filtered.map(p => createProjectCardHTML(p, false, true)).join('');
   attachProjectCardEvents(container);
-  initVideoObservers();
 }
 
 function createProjectCardHTML(p, isCompact = false, forceVisible = true) {
-  const isVideo = p.videoUrl && p.videoUrl.length > 0;
-  
+  const isVideo = Boolean(p.videoUrl && p.videoUrl.length > 0);
+
   if (p.id === 'edexora' || p.isWebProject || p.liveUrl) {
     const liveTarget = p.liveUrl || 'https://edexora-online-academy.vercel.app';
-    const displayUrl = liveTarget.replace('https://', '');
+    const displayUrl = liveTarget.replace(/^https?:\/\//, '');
     return `
       <a href="${liveTarget}" target="_blank" rel="noopener noreferrer" class="project-card web-project-card size-${isCompact ? 'medium' : p.gridSize} ${forceVisible ? 'in-view' : ''}" data-project-id="${p.id}" data-live-url="${liveTarget}">
-        <div class="project-media-wrapper">
-          <img src="${p.posterUrl}" alt="${p.title}" class="project-img" loading="lazy">
+        <div class="project-media-wrapper web-media-wrapper">
+          <img src="${p.posterUrl}?v=16" alt="${p.title}" class="project-img web-project-img" loading="lazy" decoding="async">
           <div class="project-media-overlay">
             <span class="project-number">${p.number}</span>
             <span class="project-hover-badge" style="display:inline-flex; align-items:center; gap:0.4rem;">
@@ -133,9 +141,9 @@ function createProjectCardHTML(p, isCompact = false, forceVisible = true) {
           <span class="project-category">${p.category}</span>
           <h3 class="project-title">${p.title}</h3>
           <p class="project-description">${p.description}</p>
-          <div style="margin: 0.6rem 0;">
-            <span class="card-direct-link" style="color: var(--accent-amber); font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem; border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 6px; background: rgba(245, 158, 11, 0.12);">
-              <i class="fa-solid fa-globe"></i> ${displayUrl} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem;"></i>
+          <div style="margin: 0.45rem 0;">
+            <span class="card-direct-link" style="color: var(--accent-amber); font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.65rem; border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 6px; background: rgba(245, 158, 11, 0.12); word-break: break-all;">
+              <i class="fa-solid fa-globe"></i> ${displayUrl} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.68rem;"></i>
             </span>
           </div>
           <div class="project-tags-list">
@@ -147,17 +155,17 @@ function createProjectCardHTML(p, isCompact = false, forceVisible = true) {
   }
 
   return `
-    <article class="project-card size-${isCompact ? 'medium' : p.gridSize} ${forceVisible ? 'in-view' : ''}" data-project-id="${p.id}">
+    <article class="project-card size-${isCompact ? 'medium' : p.gridSize} ${forceVisible ? 'in-view' : ''}" data-project-id="${p.id}" data-video-url="${isVideo ? p.videoUrl : ''}" role="button" tabindex="0" aria-label="Play ${p.title}">
       <div class="project-media-wrapper">
+        <img src="${p.posterUrl}?v=16" alt="${p.title}" class="project-img" loading="lazy" decoding="async">
         ${isVideo ? `
-          <video class="project-video" muted loop playsinline preload="none" poster="${p.posterUrl}" data-src="${p.videoUrl}">
-          </video>
-        ` : `
-          <img src="${p.posterUrl}" alt="${p.title}" class="project-img" loading="lazy">
-        `}
+          <div class="project-play-indicator" aria-hidden="true">
+            <i class="fa-solid fa-play"></i>
+          </div>
+        ` : ''}
         <div class="project-media-overlay">
           <span class="project-number">${p.number}</span>
-          <span class="project-hover-badge">VIEW PROJECT ↗</span>
+          <span class="project-hover-badge">WATCH VIDEO ↗</span>
         </div>
       </div>
       <div class="project-info">
@@ -172,48 +180,80 @@ function createProjectCardHTML(p, isCompact = false, forceVisible = true) {
   `;
 }
 
+function stopAllHoverPreviews() {
+  document.querySelectorAll('video.hover-preview-video').forEach(v => stopAndDestroyVideo(v));
+  document.querySelectorAll('video.hover-preview-video').forEach(v => v.remove());
+}
+
 function attachProjectCardEvents(container) {
   const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
   container.querySelectorAll('.project-card').forEach(card => {
-    // If it's a web project card (like Edexora), let native <a> tag handle opening external link cleanly
+    // Web project card (Edexora): native <a> tag handles external link cleanly
     if (card.tagName === 'A' || card.classList.contains('web-project-card') || card.getAttribute('data-project-id') === 'edexora') {
       card.addEventListener('click', () => {
-        // Pause all preview videos on the page when opening live site
-        document.querySelectorAll('video').forEach(v => {
-          try { v.pause(); } catch (err) {}
-        });
+        stopAllHoverPreviews();
       });
       return;
     }
 
-    const video = card.querySelector('video.project-video');
+    const mediaWrapper = card.querySelector('.project-media-wrapper');
+    const id = card.getAttribute('data-project-id');
+    const project = projectsData.find(p => p.id === id);
 
-    // Only attach hover preview playback on desktop mouse devices (never on mobile touch)
-    if (!isTouchDevice && video) {
+    if (!project) return;
+
+    // Desktop-only lazy hover preview (waits 220ms before streaming, destroyed cleanly on mouseleave)
+    if (!isTouchDevice && project.videoUrl && mediaWrapper) {
+      let hoverTimer = null;
+      let previewVideo = null;
+
       card.addEventListener('mouseenter', () => {
-        if (!video.src && video.dataset.src) {
-          video.src = video.dataset.src;
-        }
-        video.play().catch(() => {});
+        hoverTimer = setTimeout(() => {
+          if (document.getElementById('project-modal')?.classList.contains('is-open')) return;
+          if (previewVideo) return;
+          previewVideo = document.createElement('video');
+          previewVideo.className = 'hover-preview-video';
+          previewVideo.muted = true;
+          previewVideo.loop = true;
+          previewVideo.playsInline = true;
+          previewVideo.preload = 'metadata';
+          previewVideo.src = `${project.videoUrl}?v=16`;
+          previewVideo.addEventListener('canplay', () => {
+            if (previewVideo) {
+              previewVideo.classList.add('is-ready');
+              previewVideo.play().catch(() => {});
+            }
+          }, { once: true });
+          mediaWrapper.insertBefore(previewVideo, mediaWrapper.querySelector('.project-media-overlay'));
+        }, 220);
       });
 
       card.addEventListener('mouseleave', () => {
-        video.pause();
+        if (hoverTimer) {
+          clearTimeout(hoverTimer);
+          hoverTimer = null;
+        }
+        if (previewVideo) {
+          stopAndDestroyVideo(previewVideo);
+          previewVideo.remove();
+          previewVideo = null;
+        }
       });
     }
 
-    // Direct click handler on the entire video card
-    card.addEventListener('click', () => {
-      // Pause all background/preview videos immediately
-      document.querySelectorAll('video').forEach(v => {
-        try { v.pause(); } catch (err) {}
-      });
-
-      const id = card.getAttribute('data-project-id');
-      const project = projectsData.find(p => p.id === id);
-      if (project && project.id !== 'edexora' && !project.liveUrl) {
+    const openHandler = () => {
+      stopAllHoverPreviews();
+      if (project.id !== 'edexora' && !project.liveUrl) {
         openProjectModal(project);
+      }
+    };
+
+    card.addEventListener('click', openHandler);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openHandler();
       }
     });
   });
@@ -227,9 +267,7 @@ function closeGalleryModal(triggerHistoryBack = false) {
   if (!backdrop) return;
   backdrop.classList.remove('is-open');
   document.body.style.overflow = '';
-  document.querySelectorAll('video').forEach(v => {
-    try { v.pause(); } catch(e) {}
-  });
+  stopAllHoverPreviews();
   if (triggerHistoryBack && window.history.state && window.history.state.modal === 'works-gallery') {
     window.history.back();
   }
@@ -245,6 +283,7 @@ function initWorksGalleryModal() {
   triggers.forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
+      stopAllHoverPreviews();
       renderGalleryWorks('all');
       backdrop.classList.add('is-open');
       document.body.style.overflow = 'hidden';
@@ -273,6 +312,7 @@ function initFilterTabs() {
       tabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       const cat = tab.getAttribute('data-filter');
+      stopAllHoverPreviews();
       renderGalleryWorks(cat);
     });
   });
@@ -309,10 +349,14 @@ function openProjectModal(project) {
     return;
   }
 
+  // Ensure any previously running video is fully killed before opening a new one
+  document.querySelectorAll('video').forEach(v => stopAndDestroyVideo(v));
+
   const backdrop = document.getElementById('project-modal');
   const container = backdrop.querySelector('.modal-content-container');
 
-  const isVideo = project.videoUrl && project.videoUrl.length > 0;
+  const isVideo = Boolean(project.videoUrl && project.videoUrl.length > 0);
+  const videoSrc = isVideo ? `${project.videoUrl}?v=16` : '';
 
   const html = `
     <div class="modal-top-nav">
@@ -324,8 +368,10 @@ function openProjectModal(project) {
 
     <div class="modal-media-wrapper">
       ${isVideo ? `
-        <video controls autoplay loop playsinline webkit-playsinline class="modal-video" poster="${project.posterUrl}" src="${project.videoUrl}">
-          <source src="${project.videoUrl}" type="video/mp4">
+        <div class="modal-video-loader" id="modal-video-loader">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+        </div>
+        <video controls autoplay loop playsinline webkit-playsinline preload="auto" class="modal-video" poster="${project.posterUrl}?v=16" src="${videoSrc}">
           Your browser does not support the video tag.
         </video>
       ` : `
@@ -337,43 +383,15 @@ function openProjectModal(project) {
       <div class="modal-header-block" style="margin-bottom: 1.5rem;">
         <span class="modal-category" style="color:var(--accent-amber); font-weight:600; font-size:0.85rem; letter-spacing:0.1em; text-transform:uppercase;">${project.category} • ${project.year || '2026'}</span>
         <h2 class="modal-title" style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0.4rem 0 0.75rem 0; color: var(--text-primary); font-weight: 700;">${project.title}</h2>
-        ${project.liveUrl ? `
-          <div style="margin-top: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-            <a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary-amber" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.5rem; padding: 0.75rem 1.6rem; border-radius: 6px; font-weight:700; font-size: 0.9rem;">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i> VISIT LIVE WEBSITE
-            </a>
-            <a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-amber); font-size: 0.88rem; text-decoration: underline; word-break: break-all;">
-              ${project.liveUrl}
-            </a>
-          </div>
-        ` : ''}
       </div>
 
       <div class="modal-body-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
         <div>
           <h4 class="modal-section-title" style="color: var(--accent-amber); margin-bottom: 0.6rem; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase;">About the Project</h4>
           <p class="modal-text" style="color: var(--text-secondary); line-height: 1.65; font-size: 0.95rem;">${project.description}</p>
-          
-          ${project.features ? `
-            <div style="margin-top: 1.5rem;">
-              <h4 class="modal-section-title" style="color: var(--accent-amber); margin-bottom: 0.6rem; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase;">Key Features</h4>
-              <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);">
-                <div><strong style="color:var(--accent-amber)">STUDENT PORTAL:</strong> ${project.features.student.join(', ')}</div>
-                <div><strong style="color:var(--accent-amber)">TEACHER PORTAL:</strong> ${project.features.teacher.join(', ')}</div>
-                <div><strong style="color:var(--accent-amber)">ADMIN CONSOLE:</strong> ${project.features.admin.join(', ')}</div>
-              </div>
-            </div>
-          ` : ''}
         </div>
 
         <div>
-          ${project.creativeApproach && project.creativeApproach.length ? `
-            <h4 class="modal-section-title" style="color: var(--accent-amber); margin-bottom: 0.6rem; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase;">Creative Approach</h4>
-            <ul style="list-style: none; padding: 0; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
-              ${project.creativeApproach.map(item => `<li style="color: var(--text-secondary); font-size: 0.9rem; position: relative; padding-left: 1.25rem;"><span style="position: absolute; left: 0; color: var(--accent-amber);">•</span> ${item}</li>`).join('')}
-            </ul>
-          ` : ''}
-
           <h4 class="modal-section-title" style="color: var(--accent-amber); margin-bottom: 0.6rem; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase;">Tools & Tags</h4>
           <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
             ${(project.tags || []).map(t => `<span style="border: 1px solid var(--border-amber); background: var(--bg-card); color: var(--text-primary); padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.78rem; font-weight: 600;">${t}</span>`).join('')}
@@ -387,16 +405,21 @@ function openProjectModal(project) {
   backdrop.classList.add('is-open');
   document.body.style.overflow = 'hidden';
 
-  // Push history state so Android/iOS back button or gesture closes the modal cleanly
   window.history.pushState({ modal: 'project-detail' }, '');
 
   const modalVideo = container.querySelector('video.modal-video');
+  const loader = container.querySelector('#modal-video-loader');
   if (modalVideo) {
+    const hideLoader = () => {
+      if (loader) loader.style.display = 'none';
+    };
+    modalVideo.addEventListener('canplay', hideLoader, { once: true });
+    modalVideo.addEventListener('playing', hideLoader, { once: true });
+    modalVideo.addEventListener('error', hideLoader, { once: true });
     modalVideo.load();
     const playPromise = modalVideo.play();
     if (playPromise !== undefined) {
       playPromise.catch(() => {
-        // Autoplay policy fallback: mute and play
         modalVideo.muted = true;
         modalVideo.play().catch(() => {});
       });
@@ -423,20 +446,14 @@ function closeModal(triggerHistoryBack = false) {
   if (!backdrop) return;
   backdrop.classList.remove('is-open');
 
-  // Immediately kill and unload all video and audio elements inside modal
-  const videos = backdrop.querySelectorAll('video');
-  videos.forEach(v => stopAndDestroyVideo(v));
+  backdrop.querySelectorAll('video').forEach(v => stopAndDestroyVideo(v));
 
-  // Clear modal DOM so no hidden media node can keep running in background
   const container = backdrop.querySelector('.modal-content-container');
   if (container) {
     container.innerHTML = '';
   }
 
-  // Safety: pause any other video on the page
-  document.querySelectorAll('video').forEach(v => {
-    try { v.pause(); } catch (e) {}
-  });
+  stopAllHoverPreviews();
 
   const galleryModal = document.getElementById('works-gallery-modal');
   if (!galleryModal || !galleryModal.classList.contains('is-open')) {
@@ -465,7 +482,6 @@ window.addEventListener('popstate', () => {
   }
 });
 
-// Immediately stop audio if browser tab is switched or minimized
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     document.querySelectorAll('video').forEach(v => {
@@ -481,24 +497,6 @@ window.addEventListener('pagehide', () => {
 });
 
 /* ==========================================================================
-   LAZY VIDEO VIEWPORT OBSERVER
-   ========================================================================== */
-function initVideoObservers() {
-  const videos = document.querySelectorAll('video.project-video');
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      const video = entry.target;
-      if (!entry.isIntersecting) {
-        video.pause();
-      }
-    });
-  }, { threshold: 0.1 });
-
-  videos.forEach(v => observer.observe(v));
-}
-
-/* ==========================================================================
    SCROLL REVEAL ANIMATIONS
    ========================================================================== */
 function initScrollAnimations() {
@@ -508,9 +506,10 @@ function initScrollAnimations() {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.1 });
+  }, { threshold: 0.08 });
 
   elements.forEach(el => observer.observe(el));
 }

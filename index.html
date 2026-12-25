@@ -12,20 +12,22 @@
   <meta property="og:title" content="Muhammad Muzammil | AI Creative & Digital Professional">
   <meta property="og:description" content="I turn ideas into AI-powered visuals, cinematic content and digital experiences.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/images/muzammil-portrait.png">
+  <meta property="og:image" content="assets/images/muzammil-hero.jpg">
 
-  <!-- Preconnect for Performance Optimization -->
+  <!-- Preload Critical Hero Image & Preconnect for Performance -->
+  <link rel="preload" as="image" href="assets/images/muzammil-hero.jpg" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Playfair+Display:ital@1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Playfair+Display:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Font Awesome 6 Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Font Awesome 6 Icons (Non-blocking load) -->
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="assets/css/style.css?v=15.0">
+  <link rel="stylesheet" href="assets/css/style.css?v=16.0">
 </head>
 <body>
 
@@ -99,7 +101,7 @@
         <!-- Center Column -->
         <div class="hero-portrait-container fade-up in-view">
           <div class="portrait-wrapper">
-            <img src="assets/images/muzammil-portrait.png" alt="Muhammad Muzammil" class="portrait-img" loading="eager" fetchpriority="high">
+            <img src="assets/images/muzammil-hero.jpg" alt="Muhammad Muzammil" class="portrait-img" loading="eager" fetchpriority="high" decoding="async">
             <div class="portrait-overlay-glow"></div>
             <div class="portrait-frame-line"></div>
           </div>
@@ -170,7 +172,7 @@
 
         <div class="about-portrait-card fade-up">
           <div class="portrait-wrapper">
-            <img src="assets/images/muzammil-about-portrait.jpg" alt="Muhammad Muzammil About" class="portrait-img">
+            <img src="assets/images/muzammil-about-portrait.jpg" alt="Muhammad Muzammil About" class="portrait-img" loading="lazy" decoding="async">
             <div class="portrait-overlay-glow"></div>
           </div>
         </div>
@@ -656,7 +658,7 @@
   </div>
 
   <!-- JavaScript Modules -->
-  <script src="assets/js/projects-data.js?v=15.0"></script>
-  <script src="assets/js/main.js?v=15.0"></script>
+  <script src="assets/js/projects-data.js?v=16.0" defer></script>
+  <script src="assets/js/main.js?v=16.0" defer></script>
 </body>
 </html>
